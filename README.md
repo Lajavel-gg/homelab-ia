@@ -17,9 +17,42 @@
 
 ---
 
+## Où on en est (décembre 2026)
+
+> Cette partie est la plus récente. **Le reste de la page décrit surtout l'état de novembre 2026** (Ulysse v1) : ce qui a changé depuis est dit ici.
+
+**Ulysse a été réécrit.** Depuis le 10 décembre 2026, l'adresse d'Ulysse montre la **version 2** (Rust + React, dépôt privé). La version 1 (Go + React) est arrêtée, pas supprimée, le temps de vérifier que rien ne manque.
+
+Ce que la version 2 fait aujourd'hui :
+
+- **un chat simple**, pensé d'abord pour le téléphone : une case pour écrire, et presque rien d'autre ;
+- **des outils** branchés par MCP : ceux qui ne font que lire partent tout de suite, ceux qui agissent attendent un « Oui » ;
+- **une mémoire** : Ulysse propose un souvenir, l'utilisateur le garde ou non ;
+- **des images** par le Studio ;
+- **le tour de la maison** : état des machines Proxmox (jeton en lecture seule), mesures du Spark, dernière sauvegarde ;
+- **le wiki de la maison**, lu depuis le chat ;
+- **le mode Code** : le chef écrit le cahier des charges, des ouvriers OpenCode codent, une maquette et un essai « pour de vrai » sont faits avant de dire que c'est fini, et le résultat est expliqué en mots simples ;
+- **la mise en ligne d'une appli** : après un « Oui », le projet part dans Gitea puis Dokploy le met en ligne, visible à la maison et par le VPN seulement ;
+- **la connexion** : des comptes internes (mots de passe hachés en argon2id), un code à 6 chiffres (TOTP) en option, et une limite d'essais par compte.
+
+Ce que la version 2 **ne fait pas encore**, alors que la version 1 le faisait : la traduction de manga, la recherche approfondie à plusieurs chercheurs, les actions confiées à Hermes.
+
+**Ce qui est nouveau dans la maison depuis novembre :**
+
+| Brique | Ce qu'elle fait |
+|---|---|
+| **Dokploy** (VM) | Met en ligne les applis fabriquées par le mode Code. Ulysse n'y crée que dans un seul projet, réservé aux essais, et n'y supprime rien |
+| **Wiki + Pocket ID** (conteneur) | La documentation de la maison, et un fournisseur d'identité (passkeys) |
+| **Journaux** (VM) | Une machine à part pour les journaux |
+| **Machine de code** (VM) | L'atelier où Ulysse v2 est écrit et essayé, à part de la production |
+
+**En cours :** rendre Ulysse joignable sans VPN, une seule adresse, derrière un tunnel, avec le code à 6 chiffres obligatoire. Tout le reste (Dokploy, Gitea, OpenCode, LiteLLM, Proxmox, les applis d'essai) reste fermé à Internet.
+
+**Ce qui n'a pas été remis à jour dans ce dépôt :** les fichiers de configuration des dossiers (`proxmox-lxc/`, `spark/`, `litellm/`, `opencode/`…) datent de novembre 2026 au plus tard. La configuration en service a évolué depuis, et les nouvelles briques ci-dessus n'ont pas encore leur dossier ici.
+
 ## Ce que ça fait
 
-Tout tourne à la maison. Le cœur, c'est **Ulysse**, une application de chat faite maison (Go + React, dépôt privé),
+Tout tourne à la maison. Le cœur, c'est **Ulysse**, une application de chat faite maison (dépôt privé ; version 1 en Go + React, version 2 en Rust + React depuis décembre 2026),
 accessible au téléphone par le VPN. Derrière, deux modèles servis par vLLM sur le DGX Spark :
 
 - **le chef** : Qwen3.8-27B (NVFP4, décodage spéculatif MTP), pour parler, réfléchir et vérifier ;
@@ -27,9 +60,9 @@ accessible au téléphone par le VPN. Derrière, deux modèles servis par vLLM s
 
 | Brique | Ce qu'elle fait | Code |
 |---|---|---|
-| **Ulysse** (chat) | Un seul chat : discussion avec **recherche web** (lectures en parallèle) et **recherche approfondie** (plusieurs chercheurs en même temps, synthèse avec sources), **images** (le chef écrit le prompt, Studio dessine, le chef vérifie), **mémoire** validée par l'utilisateur, **traduction de manga** avec liseuse, **maquettes** d'appli affichées dans la discussion, lecture des projets Gitea, et les **actions** confiées à Hermes | dépôt privé |
+| **Ulysse** (chat, version 1) | Un seul chat : discussion avec **recherche web** (lectures en parallèle) et **recherche approfondie** (plusieurs chercheurs en même temps, synthèse avec sources), **images** (le chef écrit le prompt, Studio dessine, le chef vérifie), **mémoire** validée par l'utilisateur, **traduction de manga** avec liseuse, **maquettes** d'appli affichées dans la discussion, lecture des projets Gitea, et les **actions** confiées à Hermes | dépôt privé |
 | **Hermes** | L'assistant qui **agit** (VM de sa zone Proxmox, fichiers, OpenCode) dans une VM fermée ; chaque action sensible attend un « Oui » | [Hermes Agent](https://github.com/NousResearch/hermes-agent) + outils MCP maison (privés) |
-| **Code** | Ulysse « chef d'orchestre » : l'architecte (le chef, dans OpenCode) prépare le plan et des **tests verrouillés**, jusqu'à 8 ouvriers font la **course** en parallèle (chacun dans sa copie `git worktree`), Ulysse garde l'essai qui passe les tests, puis une pull request sur Gitea, publiée toute seule | [`opencode/`](opencode/), [`gitea/`](gitea/) |
+| **Code** (version 1) | Ulysse « chef d'orchestre » : l'architecte (le chef, dans OpenCode) prépare le plan et des **tests verrouillés**, jusqu'à 8 ouvriers font la **course** en parallèle (chacun dans sa copie `git worktree`), Ulysse garde l'essai qui passe les tests, puis une pull request sur Gitea, publiée toute seule | [`opencode/`](opencode/), [`gitea/`](gitea/) |
 | **Gitea** | Bac à sable des IA : copie de GitHub (branche principale protégée), les IA ne travaillent que sur leurs branches `ia/…` | [`gitea/`](gitea/) |
 | **LiteLLM** | La seule porte vers les modèles : une clé par VM, en HTTPS | [`litellm/`](litellm/) |
 | **Studio** | Images, vidéos et 3D par ComfyUI, avec une file d'attente et une vérification de chaque image | [`studio/`](studio/), [`openwebui/outils/studio_tool.py`](openwebui/outils/studio_tool.py) |
@@ -42,11 +75,14 @@ accessible au téléphone par le VPN. Derrière, deux modèles servis par vLLM s
 ```mermaid
 flowchart LR
     U[Téléphone / PC] -->|maison ou VPN WireGuard| P[HAProxy<br/>LXC Proxmox]
-    P --> UL[Ulysse<br/>VM : Go + React]
+    P --> UL[Ulysse<br/>VM : Rust + React]
     UL -->|une clé par VM| LL[LiteLLM<br/>VM]
     UL --> H[Hermes<br/>VM fermée]
     UL --> OC[OpenCode<br/>VM]
     UL --> G[Gitea<br/>VM]
+    UL -->|après un « Oui »| DK[Dokploy<br/>VM]
+    G --> DK
+    UL --> WK[Wiki<br/>conteneur]
     H --> LL
     OC --> LL
     OC <--> G
@@ -72,7 +108,7 @@ flowchart LR
 ## Captures
 
 <!-- captures -->
-Vraies captures d'Ulysse (compte de démonstration, base vide).
+Vraies captures d'Ulysse **version 1**, novembre 2026 (compte de démonstration, base vide). L'écran de la version 2 est différent.
 
 **Chat : recherche web, réponse avec ses sources**
 
@@ -97,6 +133,8 @@ Vraies captures d'Ulysse (compte de démonstration, base vide).
 <!-- /captures -->
 
 ## Le mode Code : un chef et des ouvriers
+
+*Cette partie décrit le mode Code de la version 1 (novembre 2026). Celui de la version 2 est résumé en haut de la page.*
 
 C'est le schéma « orchestrateur-ouvriers », avec une différence : **ce sont les tests qui jugent, pas un modèle**.
 
@@ -188,7 +226,7 @@ Ce n'est pas un installateur clé en main mais la **configuration réelle** d'un
 3. Installer les services de `spark/systemd/` et les scripts de `spark/scripts/` dans `/usr/local/bin/`.
 4. Dans Open WebUI : *Espace de travail → Outils / Fonctions* → importer les fichiers de `openwebui/`.
 
-> Le code d'Ulysse est dans un dépôt privé. Les fichiers `studio/runner.py` et `openwebui/` de ce dépôt datent d'octobre 2026 ; la version en service a évolué depuis.
+> Le code d'Ulysse (versions 1 et 2) est dans un dépôt privé. Les fichiers `studio/runner.py` et `openwebui/` de ce dépôt datent d'octobre 2026 ; la version en service a évolué depuis.
 
 > **Attention :** les modèles ne sont pas inclus. Vérifiez la licence de chacun avant usage (certaines licences de modèles vidéo excluent des pays ou l'usage commercial).
 

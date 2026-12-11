@@ -10,7 +10,7 @@ Pourquoi une liste : la VM d'OpenCode a Internet. Une IA piégée pourrait envoy
 elle ne lit donc que les projets où elle travaille. Un repo retiré de la liste lui est retiré au passage suivant.
 
 Usage, sur la VM Gitea, APRÈS le premier passage de la synchro (les repos doivent exister) :
-  GITEA_TOKEN=<clé du compte admin gabe> IA_REPOS="garabou,homelab-ia" ./preparer.py
+  GITEA_TOKEN=<clé du compte admin gabe> IA_REPOS="ulysse,homelab-ia" ./preparer.py
 """
 import json
 import os

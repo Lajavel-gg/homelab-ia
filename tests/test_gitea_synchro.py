@@ -84,18 +84,18 @@ class Faux:
 
 
 def test_nouveau_repo_cree_protege_et_copie(faux_http, tmp_path):
-    nu = depot_github(tmp_path, "garabou")
-    f = Faux(faux_http, tmp_path, [("garabou", "main", "Lajavel-gg")])
+    nu = depot_github(tmp_path, "ulysse")
+    f = Faux(faux_http, tmp_path, [("ulysse", "main", "Lajavel-gg")])
     lignes = []
     assert sg.synchroniser(f.reglages(), sortie=lignes.append) == 0
-    assert lignes == ["garabou : créé"]
-    assert f.crees == ["garabou"]
+    assert lignes == ["ulysse : créé"]
+    assert f.crees == ["ulysse"]
     # main et le tag sont copiés, pas la branche « autre » de GitHub
-    refs = f.refs_gitea("garabou")
+    refs = f.refs_gitea("ulysse")
     assert git("--git-dir", str(nu), "rev-parse", "main") in refs
     assert "refs/heads/main" in refs and "refs/tags/v1" in refs and "refs/heads/autre" not in refs
     # seule « synchro » écrit sur main, personne ne fusionne dans Gitea
-    p = f.protections["garabou"]
+    p = f.protections["ulysse"]
     assert p["rule_name"] == "main" and p["push_whitelist_usernames"] == ["synchro"]
     assert p["enable_push_whitelist"] and p["enable_merge_whitelist"] and p["merge_whitelist_usernames"] == []
     assert p["force_push_allowlist_usernames"] == ["synchro"] and p["block_admin_merge_override"]

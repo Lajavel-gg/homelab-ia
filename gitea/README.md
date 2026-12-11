@@ -108,14 +108,14 @@ sudo mettre-cle-github      # colle la clé GitHub à l'aveugle : elle ne s'affi
 sudo -u gitea-synchro SYNCHRO_ENV=/etc/gitea-synchro.env /usr/local/bin/synchro_github.py --essai   # ne change rien
 sudo cp gitea-synchro.service gitea-synchro.timer /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now gitea-synchro.timer
-journalctl -u gitea-synchro -n 30     # « garabou : à jour », « homelab-ia : à jour »…
+journalctl -u gitea-synchro -n 30     # « ulysse : à jour », « homelab-ia : à jour »…
 ```
 
 Enfin, ouvrir à l'équipe `ia` les repos où les IA travaillent (relancer avec une autre liste pour en ajouter ou en
 retirer ; un repo absent de la liste lui est retiré) :
 
 ```sh
-GITEA_TOKEN=<clé de gabe> IA_REPOS="garabou,homelab-ia" python3 preparer.py
+GITEA_TOKEN=<clé de gabe> IA_REPOS="ulysse,homelab-ia" python3 preparer.py
 ```
 
 Ce que fait la synchro, à chaque passage :
